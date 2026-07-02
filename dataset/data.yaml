@@ -1,0 +1,10 @@
+path: dataset
+train: images/train
+val: images/val
+
+nc: 3
+
+names:
+  0: Ball_Valve
+  1: Globe_Valve
+  2: Reducer

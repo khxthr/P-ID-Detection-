@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&ID Symbol Analyzer Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css?v=1.0.1">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">P</div>
+            P&ID Symbol Recognition
+        </div>
+        <div class="device-badge" id="device-badge">
+            <span></span>
+            <div id="device-name">Device: detecting...</div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Controls & Metrics -->
+        <aside class="sidebar">
+            <input type="file" id="file-input" style="display: none;" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp">
+            
+            <!-- Upload Box -->
+            <div class="upload-card" id="upload-card">
+                <span class="upload-icon">📄</span>
+                <h3>Upload P&ID Diagram</h3>
+                <p id="upload-instruction">Drag and drop PDF or Image here<br>or click to browse local files</p>
+            </div>
+
+            <!-- Pipeline Steps Indicator -->
+            <div class="pipeline-card" id="pipeline-card">
+                <div class="pipeline-title">Pipeline Progress</div>
+                <div class="pipeline-steps">
+                    <div class="step" id="step-pdf">
+                        <div class="step-indicator">1</div>
+                        Render PDF Page to Image
+                    </div>
+                    <div class="step" id="step-tiling">
+                        <div class="step-indicator">2</div>
+                        Partition into Tiles
+                    </div>
+                    <div class="step" id="step-yolo">
+                        <div class="step-indicator">3</div>
+                        Run Batched YOLO11
+                    </div>
+                    <div class="step" id="step-nms">
+                        <div class="step-indicator">4</div>
+                        Global NMS Coordinate Merge
+                    </div>
+                    <div class="step" id="step-draw">
+                        <div class="step-indicator">5</div>
+                        Render Bounding Boxes
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Results Stats -->
+            <div class="results-card" id="results-card">
+                <div class="section-title">Detection Summary</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-val ball-valve" id="count-ball">0</div>
+                        <div class="stat-lbl">Ball Valves</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val globe-valve" id="count-globe">0</div>
+                        <div class="stat-lbl">Globe Valves</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val reducer" id="count-reducer">0</div>
+                        <div class="stat-lbl">Reducers</div>
+                    </div>
+                </div>
+
+                <div class="section-title">Performance Metrics</div>
+                <div class="metrics-table">
+                    <div class="metric-row">
+                        <span>Generated Tiles</span>
+                        <span id="val-num-tiles">0</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>PDF Rendering</span>
+                        <span id="val-pdf-time">0.00s</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>Tiling Time</span>
+                        <span id="val-tile-time">0.00s</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>YOLO Inference</span>
+                        <span id="val-inference-time">0.00s</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>NMS Merge Time</span>
+                        <span id="val-merge-time">0.00s</span>
+                    </div>
+                    <div class="metric-row" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; margin-top: 4px; font-weight: 600;">
+                        <span>Total Pipeline Time</span>
+                        <span id="val-total-time" style="color: var(--accent-blue);">0.00s</span>
+                    </div>
+                </div>
+
+                <a href="#" class="btn-primary" id="download-btn">
+                    <span>⬇️</span> Download Annotated PNG
+                </a>
+                
+                <a href="#" class="btn-secondary" id="download-json-btn" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; margin-bottom: 10px;">
+                    <span>⚙️</span> Download Detection JSON
+                </a>
+                
+                <button class="btn-secondary" onclick="window.location.reload()">
+                    Upload New Diagram
+                </button>
+            </div>
+        </aside>
+
+        <!-- Interactive Diagram Workspace -->
+        <main class="viewer-workspace">
+            <div class="blueprint-grid"></div>
+            
+            <div class="viewer-pane" id="viewer-pane">
+                <!-- Loaded High-Resolution Drawing -->
+                <img src="" alt="Annotated P&ID Drawing" class="drawing-image" id="drawing-image" style="display: none;">
+                
+                <!-- Initial Upload Placement Holder -->
+                <div class="placeholder-view" id="placeholder-view">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="12" y1="18" x2="12" y2="12" />
+                        <polyline points="9 15 12 12 15 15" />
+                    </svg>
+                    <p>No P&ID drawing loaded</p>
+                    <p style="font-size: 0.85rem; margin-top: 6px; color: var(--text-muted);">Upload a PDF or image drawing from the sidebar to visualize detected valves.</p>
+                </div>
+            </div>
+
+            <!-- Floating Zoom Box -->
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
+                <button class="zoom-btn" id="zoom-out" title="Zoom Out">-</button>
+                <button class="zoom-btn" id="zoom-reset" title="Reset View">☉</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/app.js?v=1.0.1"></script>
+</body>
+</html>
