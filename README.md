@@ -371,12 +371,3 @@ All pipeline settings are controlled in [settings.py](file:///Users/khxthr/Docum
 - **Solution**: Open your browser developer console (F12) and inspect network logs. Ensure the backend is reachable, running on port 8000, and CORS is allowed (`allow_origins=["*"]`).
 
 ---
-
-## Future Improvements (Roadmap)
-
-1. **OCR Enhancement**: Integrate specialized OCR libraries (like EasyOCR or PaddleOCR) into the `ocr_pipeline.py` hook to extract text tags and link them directly to nearby valves.
-2. **More P&ID Symbols**: Collect training data for additional diagram symbols (e.g. check valves, control valves, pumps, flow meters, instruments).
-3. **Inference Speedups**: Export the YOLO model to TensorRT or ONNX Runtime to speed up batched tile prediction.
-4. **Cloud Deployment**: Package the application with Docker and deploy to cloud platforms (such as Google Cloud Run, AWS ECS, or Azure Web App) with GPU instances.
-5. **Multi-page PDF support**: Process documents with multiple sheets and show a tabbed selection view in the frontend dashboard.
-6. **API Authentication**: Implement secure JWT/OAuth2 user validation endpoints to protect route requests.
